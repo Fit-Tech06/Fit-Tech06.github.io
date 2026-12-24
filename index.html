@@ -1,0 +1,70 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Sanket &middot; Developer portfolio</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(90%,1120px);background:#f7f7f1;color:#191b18;font:17px/1.55 Arial}header,nav,summary,footer{display:flex;align-items:center;gap:24px}header,footer{justify-content:space-between;padding:24px 0;border-bottom:1px solid #ccc}strong{font-size:24px;letter-spacing:-1px}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}section{display:grid;grid-template-columns:55% 45%;align-items:center;padding:56px 0}small,footer,em{font:13px monospace;letter-spacing:.05em}small{color:#384de3}h1{font-size:clamp(72px,10vw,144px);line-height:1;margin:18px 0;letter-spacing:-.085em}span{color:#394bed}p{max-width:490px;color:#50534e;font-size:19px}.cta{display:inline-block;background:#283ee1;color:white;border-radius:30px;padding:13px 24px;margin-top:12px}h2{font-size:36px;letter-spacing:-1.6px}details{border-top:1px solid #aaa}summary{cursor:pointer;padding:24px 0;font-size:clamp(21px,3vw,32px);letter-spacing:-.04em;font-weight:bold}summary:after{content:'+';font-weight:400}details[open] summary:after{content:'−'}em{margin-left:auto}details p{margin:0 0 32px;max-width:740px}footer{margin-top:48px;border-top:1px solid #ccc} @media(max-width:720px){section{display:block;padding:44px 0 0}em{display:none}summary:after{margin-left:auto}nav{gap:14px}summary{gap:12px}}
+figure{margin:0;text-align:center}canvas{display:block;width:100%;touch-action:none;cursor:grab;filter:drop-shadow(0 15px 10px #17258622)}canvas:active{cursor:grabbing}figcaption,button{font:13px monospace;color:#50534e}button{background:none;border:0;color:#283ee1;text-decoration:underline;cursor:pointer;padding:8px}section{padding:24px 0}summary{list-style:none}@media(max-width:720px){figure{max-width:380px;margin:auto}section{padding-top:42px}}</style>
+<header><strong>Sanket<span>.</span></strong><nav><a href="#work">Projects</a><a href="#about">About</a></nav></header>
+<main><section><div><small>FULL-STACK DEVELOPER / BCA STUDENT</small><h1>Sanket<span>.</span></h1><p>I build web apps that help people explore data, from spotting suspicious banking activity to following planets in orbit.</p><a class=cta href="#work">Explore projects &darr;</a></div>
+<figure><canvas width="900" height="900" tabindex="0" aria-label="Blue trefoil knot. Drag or use arrow keys to rotate."></canvas><figcaption>Drag to rotate &nbsp; / &nbsp; <button>Reset view</button></figcaption></figure></section>
+<h2 id=work>Selected projects</h2>
+<details open><summary><small>01</small>Fraud Detection System<em>React / Node.js</em></summary><p>Our cybersecurity dashboard helps reviewers spot suspicious activity and assess risk in past banking transactions. The React interface connects to a Node.js backend that reads a historical transaction dataset.</p></details>
+<details><summary><small>02</small>Random Chat<em>React / Node.js / Socket.IO</em></summary><p>I’m building a one-to-one text chat app with React and Socket.IO. I worked on matchmaking, skipping to the next partner and getting users back into the queue after a connection drops.</p></details>
+<details><summary><small>03</small>Nexus Simulations<em>JavaScript / Three.js</em></summary><p>I built a 3D solar system in Three.js with orbital paths, a layered Earth and a belt of 5,000 asteroids. Viewers can orbit the camera, speed up time or run the simulation backwards.</p></details>
+<details><summary><small>04</small>Neighbours Manager<em>Node.js / discord.js</em></summary><p>I built a Discord bot with discord.js to set up a gaming community. A setup command creates channels for announcements, player conversations and private staff discussions.</p></details>
+<h2 id=about>About me</h2><p>I’m a BCA student in Karnataka, India. I’ve trained in Python and Django. On a hackathon team, I can build the interface, connect it to a backend and test how the pieces work together.</p></main>
+<footer>SANKET / 2026<a href="#">Back to top &uarr;</a></footer>
+<script>const {sin,cos,PI}=Math
+function curve(t){return [sin(t)+2*sin(2*t),cos(t)-2*cos(2*t),-sin(3*t)]}
+function unit(a){return a.map(x=>x/Math.hypot(...a))}
+function cross([a,b,c],[x,y,z]){return [b*z-c*y,c*x-a*z,a*y-b*x]}
+const vertices=[],faces=[],rings=180,sides=36
+for(let i=0;i<rings;i++){
+ const t=i*2*PI/rings,p=curve(t),prev=curve(t-.001)
+ const tangent=unit(curve(t+.001).map((x,j)=>x-prev[j]))
+ const u=unit(cross(tangent,[0,0,1])),v=cross(tangent,u)
+ for(let j=0;j<sides;j++){
+  const angle=j*2*PI/sides,n=u.map((x,k)=>x*cos(angle)+v[k]*sin(angle))
+  vertices.push([...p.map((x,k)=>x+.64*n[k]),...n])
+  const a=i*sides,b=(i+1)%rings*sides,k=(j+1)%sides
+  faces.push([a+j,a+k,b+k,b+j])
+ }
+}
+if(typeof document==='undefined'){
+ const lines=['o Trefoil',...vertices.map(p=>'v '+p.slice(0,3).join(' ')),'s 1',...faces.map(f=>'f '+f.map(i=>i+1).join(' '))]
+ require('fs').writeFileSync('Trefoil.obj',lines.join('\n'))
+}else{
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
+let yaw=.25,pitch=-.24,drag=null,frame=0
+function render(){
+ frame=0
+ const c=cos(yaw),s=sin(yaw),d=cos(pitch),h=sin(pitch)
+ function rotate(x,y,z){let w=z*c-x*s;return [x*c+z*s,y*d-w*h,w*d+y*h]}
+ const points=vertices.map(([x,y,z,a,b,e])=>{
+ const [X,Y,Z]=rotate(x,y,z),[A,B,C]=rotate(a,b,e)
+ const light=Math.max(0,-.45*A+.68*B+.58*C),shine=165*Math.pow(Math.max(0,-.33*A+.51*B+.794*C),22)+90*Math.pow(1-Math.abs(C),3)
+ return [450+X*117,450-Y*117,Z,20+48*light+shine,29+58*light+shine,126+125*light+shine]})
+ const visible=[]
+ for(const f of faces){
+ const [a,b,c,d]=f.map(i=>points[i])
+ if((b[0]-a[0])*(d[1]-a[1])>(b[1]-a[1])*(d[0]-a[0]))continue
+ visible.push([a,b,c,d,a[2]+b[2]+c[2]+d[2]])}
+ visible.sort((a,b)=>a[4]-b[4])
+ ctx.clearRect(0,0,900,900)
+ for(const [a,b,c,d] of visible){
+ ctx.fillStyle=ctx.strokeStyle='rgb('+[3,4,5].map(i=>Math.round((a[i]+b[i]+c[i]+d[i])/4)).join(',')+')'
+ ctx.beginPath();ctx.moveTo(a[0],a[1]);for(const p of [b,c,d])ctx.lineTo(p[0],p[1]);ctx.closePath();ctx.fill();ctx.stroke()
+ }}
+function update(){if(!frame)frame=requestAnimationFrame(render)}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch,e.pointerId]}
+canvas.onpointermove=e=>{
+ if(drag&&drag[4]===e.pointerId){yaw=drag[2]+(e.clientX-drag[0])*.012;pitch=drag[3]+(e.clientY-drag[1])*.012}
+ else if(!drag&&e.pointerType==='mouse'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){yaw+=(e.movementX||0)*.002;pitch+=(e.movementY||0)*.002}
+ update()}
+canvas.onlostpointercapture=()=>drag=null
+function reset(){yaw=.25;pitch=-.24;update()}
+document.querySelector('button').onclick=reset
+canvas.onkeydown=e=>{if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home'].includes(e.key))return
+ e.preventDefault();if(e.key==='Home')reset()
+ yaw+=.16*((e.key==='ArrowRight')-(e.key==='ArrowLeft'));pitch+=.16*((e.key==='ArrowDown')-(e.key==='ArrowUp'));update()}
+render()
+}
+</script></html>
